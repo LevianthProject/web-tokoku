@@ -421,7 +421,7 @@
     }
     details.minimal-details summary::-webkit-details-marker { display: none; }
     details.minimal-details summary::after { content: '+'; color: var(--text-muted); font-size: 18px; line-height: 1; }
-    details.minimal-details[open] summary::after { content: '−'; }
+    details.minimal-details[open] summary::after { content: 'âˆ’'; }
     .details-body { padding-top: 14px; display: flex; flex-direction: column; gap: 14px; }
 
     /* Forms */
@@ -646,7 +646,7 @@
 
     /* === V4 helpers === */
     const num = (v) => Math.max(0, Math.round(Number(v) || 0));
-    const PLU_PREFIXES = { 'Bumbu & Minyak': 'B', 'Kopi, Teh & Susu': 'K', 'Sabun & Kebersihan': 'S', 'Minuman': 'M', 'Mie & Makanan Instan': 'I', 'Perlengkapan & Lainnya': 'P', 'Snack & Permen': 'C' };
+    const PLU_PREFIXES = { 'Bumbu & Minyak': 'B', 'Kopi, Teh & Susu': 'K', 'Sabun & Kebersihan': 'S', 'Minuman': 'M', 'Mie & Makanan Instan': 'I', 'Perlengkapan & Lainnya': 'P', 'Snack & Permen': 'C', 'Rokok & Tembakau': 'R', 'Sembako & Bahan Dapur': 'G' };
     function nextPluSingkat(kategori, items) {
       const p = PLU_PREFIXES[kategori] || 'X';
       const used = (items || []).map(x => x.pluSingkat || '').filter(s => s.startsWith(p)).map(s => parseInt(s.slice(1), 10) || 0);
@@ -889,7 +889,7 @@
           saveState();
         }
         syncStatus('online');
-        window.__cloudStatus = `Terhubung ke Supabase · ${state.items.length} barang · ${state.tx.length} transaksi`;
+        window.__cloudStatus = `Terhubung ke Supabase Â· ${state.items.length} barang Â· ${state.tx.length} transaksi`;
         render();
         if (showToastMsg) showToast('Data cloud ditarik');
         return true;
@@ -903,7 +903,7 @@
     async function seedCloud() {
       try {
         await sbOk(sb.from('barang').upsert(state.items.map(itemToRow)));
-        window.__cloudStatus = 'Terhubung ke Supabase · data awal 147 barang terkirim';
+        window.__cloudStatus = 'Terhubung ke Supabase Â· data awal 147 barang terkirim';
         showToast('Data awal 147 barang dikirim ke cloud');
       } catch (err) {
         syncStatus('error');
@@ -921,7 +921,7 @@
         await sbOk(sb.from('riwayat_harga').upsert(state.priceLogs.map(logToRow)));
         await sbOk(sb.from('status_tanggal').upsert(state.days.map(dayToRow)));
         syncStatus('online');
-        window.__cloudStatus = `Terhubung ke Supabase · ${state.items.length} barang · ${state.tx.length} transaksi`;
+        window.__cloudStatus = `Terhubung ke Supabase Â· ${state.items.length} barang Â· ${state.tx.length} transaksi`;
         showToast('Semua data lokal terkirim ke cloud');
         render();
       } catch (err) {
@@ -1057,10 +1057,10 @@
     }
 
     function formatPackSub(it) {
-      if (it.tipe === 'karton') return `karton${it.isi > 0 ? ' · ' + it.isi + ' ' + it.satuanEcer : ''}`;
+      if (it.tipe === 'karton') return `karton${it.isi > 0 ? ' Â· ' + it.isi + ' ' + it.satuanEcer : ''}`;
       if (it.tipe === 'grosir') {
         const label = it.satuanBeli.toLowerCase().includes('renceng') ? 'renceng' : 'pack';
-        return `${label}${it.isi > 0 ? ' · ' + it.isi + ' ' + it.satuanEcer : ''}`;
+        return `${label}${it.isi > 0 ? ' Â· ' + it.isi + ' ' + it.satuanEcer : ''}`;
       }
       return it.satuanBeli;
     }
@@ -1078,7 +1078,7 @@
     }
 
     function formatRange(min, max, fallback) {
-      if (min > 0 && max > 0 && min !== max) return `${fmtRp(min)} – ${fmtRp(max)}`;
+      if (min > 0 && max > 0 && min !== max) return `${fmtRp(min)} â€“ ${fmtRp(max)}`;
       if (min > 0) return fmtRp(min);
       if (fallback > 0) return fmtRp(fallback);
       return 'belum diisi';
@@ -1135,7 +1135,7 @@
               value="${esc(uiState.searchQuery)}"
               autocomplete="off"
             >
-            <button type="button" id="heroSearchClear" class="search-clear ${hasQ ? 'visible' : ''}" aria-label="Hapus pencarian">×</button>
+            <button type="button" id="heroSearchClear" class="search-clear ${hasQ ? 'visible' : ''}" aria-label="Hapus pencarian">Ã—</button>
           </div>
           <div id="searchResults" class="row-list" style="${hasQ ? '' : 'display:none;'}"></div>
         </section>
@@ -1257,8 +1257,8 @@
         rowsEl.innerHTML = filtered.map(it => {
           const isBulkTab = (uiState.listTipe === 'karton' || uiState.listTipe === 'grosir') && it.tipe !== 'satuan';
           const subLeft = isBulkTab
-            ? `${esc(it.satuanBeli)}${it.isi > 0 ? ' · HPP ' + fmtRp(getHppEcer(it)) + '/' + esc(it.satuanEcer) : ' · isi perlu dicek'}`
-            : `${esc(it.satuanBeli)}${it.stok === 0 ? ' · Habis' : ''}`;
+            ? `${esc(it.satuanBeli)}${it.isi > 0 ? ' Â· HPP ' + fmtRp(getHppEcer(it)) + '/' + esc(it.satuanEcer) : ' Â· isi perlu dicek'}`
+            : `${esc(it.satuanBeli)}${it.stok === 0 ? ' Â· Habis' : ''}`;
           const subRight = isBulkTab
             ? `Ecer: ${esc(formatRange(it.jualEcerMin, it.jualEcerMax, it.jualEcerAktif))}`
             : `HPP ${fmtRp(it.hppBeli)}`;
@@ -1285,7 +1285,7 @@
     function renderDetail(container, plu) {
       const item = state.items.find(x => x.plu === plu);
       const backTarget = currentRoute.from === 'search' ? 'search' : 'list';
-      const backLabel = backTarget === 'search' ? '← Kembali ke Cari' : '← Daftar Harga';
+      const backLabel = backTarget === 'search' ? 'â† Kembali ke Cari' : 'â† Daftar Harga';
 
       if (!item) {
         container.innerHTML = `<button type="button" class="text-btn muted" data-nav="${backTarget}">${backLabel}</button><div class="empty-msg">Barang tidak ditemukan.</div>`;
@@ -1315,7 +1315,7 @@
         </div>
 
         <h1 class="detail-title">${esc(item.nama)}</h1>
-        <div class="detail-meta">PLU ${esc(item.plu)}${item.pluSingkat ? ' · ' + esc(item.pluSingkat) : ''} · ${esc(item.kategori)} · ${esc(formatPackSub(item))}</div>
+        <div class="detail-meta">PLU ${esc(item.plu)}${item.pluSingkat ? ' Â· ' + esc(item.pluSingkat) : ''} Â· ${esc(item.kategori)} Â· ${esc(formatPackSub(item))}</div>
         ${(item.tipe !== 'satuan' && item.isi === 0) ? '<div class="notice warn">Isi per kemasan masih 0. Cek fisik barang, lalu isi di menu Edit supaya harga ecer & stok akurat.</div>' : ''}
 
         ${warnLoss ? `<div class="notice warn">Harga jual aktif (${fmtRp(item.jualAktif)}) lebih kecil atau sama dengan HPP (${fmtRp(item.hppBeli)}).</div>` : ''}
@@ -1335,13 +1335,13 @@
           <div class="block-heading">Harga Satuan Ecer (per ${esc(item.satuanEcer)})</div>
           <div class="kv-list">
             <div class="kv-row"><span class="kv-key">Isi per Kemasan</span><span class="kv-val">${item.isi > 0 ? `${item.isi} ${esc(item.satuanEcer)}` : 'Belum diisi'}</span></div>
-            <div class="kv-row"><span class="kv-key">HPP Beli per Ecer</span><span class="kv-val">${item.isi > 0 ? fmtRp(hppEcer) : '—'}</span></div>
+            <div class="kv-row"><span class="kv-key">HPP Beli per Ecer</span><span class="kv-val">${item.isi > 0 ? fmtRp(hppEcer) : 'â€”'}</span></div>
             <div class="kv-row"><span class="kv-key">Range Ecer</span><span class="kv-val">${esc(formatRange(item.jualEcerMin, item.jualEcerMax, item.jualEcerAktif))}</span></div>
             <div class="kv-row"><span class="kv-key">Jual Ecer Aktif</span><span class="kv-val strong">${item.jualEcerAktif > 0 ? fmtRp(item.jualEcerAktif) : 'Belum diisi'}</span></div>
             ${item.jualEcerLama > 0 ? `<div class="kv-row"><span class="kv-key">Jual Ecer Lama</span><span class="kv-val" style="color:var(--text-muted);">${fmtRp(item.jualEcerLama)}</span></div>` : ''}
             ${item.isi > 0 && item.jualEcerAktif > 0 ? `
               <div class="kv-row"><span class="kv-key">Laba Kotor per ${esc(item.satuanEcer)}</span><span class="kv-val ${labaEcer >= 0 ? 'green' : 'red'}">${fmtRp(labaEcer)} (${marginEcer.toFixed(1)}%)</span></div>
-              <div class="kv-row"><span class="kv-key">Simulasi 1 Kemasan Diecer</span><span class="kv-val green">Omzet ${fmtRp(omzetFull)} · Laba ${fmtRp(labaFull)}</span></div>
+              <div class="kv-row"><span class="kv-key">Simulasi 1 Kemasan Diecer</span><span class="kv-val green">Omzet ${fmtRp(omzetFull)} Â· Laba ${fmtRp(labaFull)}</span></div>
             ` : ''}
           </div>` : ''}
 
@@ -1394,8 +1394,8 @@
                   return `
                     <div class="list-row static">
                       <div class="row-left">
-                        <div class="row-name" style="font-size:14px;">${esc(h.jenis)} · ${fmtRp(h.hargaLama)} → ${fmtRp(h.hargaBaru)}</div>
-                        <div class="row-sub">${esc(h.tanggal)}${h.catatan ? ' · ' + esc(h.catatan) : ''}</div>
+                        <div class="row-name" style="font-size:14px;">${esc(h.jenis)} Â· ${fmtRp(h.hargaLama)} â†’ ${fmtRp(h.hargaBaru)}</div>
+                        <div class="row-sub">${esc(h.tanggal)}${h.catatan ? ' Â· ' + esc(h.catatan) : ''}</div>
                       </div>
                       <div class="row-right" style="font-size:12.5px; font-weight:500; color:${diff > 0 ? 'var(--red)' : (diff < 0 ? 'var(--green)' : 'var(--text-muted)')};">
                         ${diff > 0 ? '+' : ''}${fmtRp(diff)} (${pct > 0 ? '+' : ''}${pct.toFixed(1)}%)
@@ -1505,7 +1505,7 @@
 
       container.innerHTML = `
         <div class="detail-head">
-          <button type="button" class="text-btn muted" id="btnFormBack">← Kembali</button>
+          <button type="button" class="text-btn muted" id="btnFormBack">â† Kembali</button>
         </div>
         <h1 class="detail-title" style="margin-bottom:16px;">${isEdit ? 'Edit Barang & Harga' : 'Tambah Barang Baru'}</h1>
         <form id="itemForm" class="form-stack">
@@ -1566,7 +1566,7 @@
               <div class="field"><label class="label" for="fIsi">Isi per Kemasan</label><input type="number" id="fIsi" class="input" min="0" value="${v.isi}"></div>
               <div class="field"><label class="label" for="fSatEcer">Satuan Ecer</label><input type="text" id="fSatEcer" class="input" value="${esc(v.satuanEcer)}"></div>
             </div>
-            <div id="hppEcerPrev" class="helper">HPP Ecer: —</div>
+            <div id="hppEcerPrev" class="helper">HPP Ecer: â€”</div>
             <div class="form-grid-2">
               <div class="field"><label class="label" for="fEcerMin">Ecer Min</label><input type="number" id="fEcerMin" class="input" min="0" value="${v.jualEcerMin}"></div>
               <div class="field"><label class="label" for="fEcerMax">Ecer Max</label><input type="number" id="fEcerMax" class="input" min="0" value="${v.jualEcerMax}"></div>
@@ -1845,7 +1845,7 @@
                 <button type="button" class="list-row" data-plu="${esc(h.plu)}">
                   <div class="row-left">
                     <div class="row-name" style="font-size:14px;">${esc(h.nama)}</div>
-                    <div class="row-sub">${esc(h.tanggal)} · ${esc(h.jenis)} · ${fmtRp(h.hargaLama)} → ${fmtRp(h.hargaBaru)}</div>
+                    <div class="row-sub">${esc(h.tanggal)} Â· ${esc(h.jenis)} Â· ${fmtRp(h.hargaLama)} â†’ ${fmtRp(h.hargaBaru)}</div>
                   </div>
                   <div class="row-right" style="font-size:12.5px; font-weight:500; color:${diff > 0 ? 'var(--red)' : (diff < 0 ? 'var(--green)' : 'var(--text-muted)')};">
                     ${diff > 0 ? '+' : ''}${fmtRp(diff)} (${pct > 0 ? '+' : ''}${pct.toFixed(1)}%)
@@ -2034,7 +2034,7 @@
       const aktifHtml = aktif.length ? aktif.map(d => {
         const hasTx = hasTxSet.has(d.tanggal);
         return `<div class="jual-row" data-cal-day="${d.tanggal}">
-          <div><strong>${esc(d.tanggal)}</strong><div class="jual-sub">Mulai ${d.startedAt ? esc(fmtJam(d.startedAt)) : '-'}${d.startedBy ? ' · ' + esc(d.startedBy) : ''} · ${hasTx ? 'Ada penjualan' : 'Belum ada penjualan'}</div></div>
+          <div><strong>${esc(d.tanggal)}</strong><div class="jual-sub">Mulai ${d.startedAt ? esc(fmtJam(d.startedAt)) : '-'}${d.startedBy ? ' Â· ' + esc(d.startedBy) : ''} Â· ${hasTx ? 'Ada penjualan' : 'Belum ada penjualan'}</div></div>
           <span class="chip-ok">Buka</span>
         </div>`;
       }).join('') : '<div class="empty-msg">Belum ada tanggal yang dimulai. Pilih tanggal di kalender untuk memulai.</div>';
@@ -2046,9 +2046,9 @@
         <p class="jual-sub" style="margin-bottom:10px;">Pilih tanggal di kalender untuk mulai buku, catat penjualan, dan lihat rekap.</p>
         <div class="cal-card">
           <div class="cal-head">
-            <button type="button" class="btn btn-outline btn-sm" id="calPrev">←</button>
+            <button type="button" class="btn btn-outline btn-sm" id="calPrev">â†</button>
             <strong>${esc(monthName)}</strong>
-            <button type="button" class="btn btn-outline btn-sm" id="calNext">→</button>
+            <button type="button" class="btn btn-outline btn-sm" id="calNext">â†’</button>
             <button type="button" class="btn btn-outline btn-sm" id="calToday" style="margin-left:auto;">Hari Ini</button>
           </div>
           <div class="cal-dow"><div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div></div>
@@ -2119,7 +2119,7 @@
         const results = state.items.filter(it => matchQuery(it, q)).slice(0, 6);
         pickHtml = results.length ? `<div class="pick-list">${results.map(it => `
           <div class="jual-row" data-pick="${esc(it.plu)}">
-            <div><strong>${esc(it.nama)}</strong><div class="jual-sub">${esc(it.plu)}${it.pluSingkat ? ' · ' + esc(it.pluSingkat) : ''} · ${esc(formatPackSub(it))} · Stok ${esc(formatStok(it))}</div></div>
+            <div><strong>${esc(it.nama)}</strong><div class="jual-sub">${esc(it.plu)}${it.pluSingkat ? ' Â· ' + esc(it.pluSingkat) : ''} Â· ${esc(formatPackSub(it))} Â· Stok ${esc(formatStok(it))}</div></div>
             <span class="chip-ok">Pilih</span>
           </div>`).join('')}</div>` : '<div class="empty-msg">Barang tidak ditemukan</div>';
       }
@@ -2132,7 +2132,7 @@
         pickFormHtml = `
           <div class="pick-form">
             <div class="pick-head"><strong>${esc(it.nama)}</strong><button type="button" class="btn btn-outline btn-sm" id="pickClear">Ganti Barang</button></div>
-            <div class="jual-sub" style="margin-bottom:8px;">Stok ${esc(formatStok(it))} · Modal ${isMulti ? fmtRp(it.hppBeli) + '/' + esc(it.satuanBeli) + ' · ' + fmtRp(ecerHpp) + '/' + esc(it.satuanEcer) : fmtRp(it.hppBeli) + '/' + esc(it.satuanBeli)}</div>
+            <div class="jual-sub" style="margin-bottom:8px;">Stok ${esc(formatStok(it))} Â· Modal ${isMulti ? fmtRp(it.hppBeli) + '/' + esc(it.satuanBeli) + ' Â· ' + fmtRp(ecerHpp) + '/' + esc(it.satuanEcer) : fmtRp(it.hppBeli) + '/' + esc(it.satuanBeli)}</div>
             ${isMulti ? `
               <div class="seg-big-wrap">
                 <button type="button" class="seg-big ${jualUi.unit === 'grosir' ? 'active' : ''}" id="unitGrosir">Grosir<small>${esc(it.satuanBeli)} (isi ${it.isi})</small></button>
@@ -2159,24 +2159,24 @@
       const rekap = Object.values(byPlu).sort((a, b) => b.total - a.total);
       const rekapHtml = rekap.length ? rekap.map(r => `
         <div class="jual-row static">
-          <div><strong>${esc(r.nama)}</strong><div class="jual-sub">${r.qty} unit terjual · Laba ${fmtRp(r.laba)}</div></div>
+          <div><strong>${esc(r.nama)}</strong><div class="jual-sub">${r.qty} unit terjual Â· Laba ${fmtRp(r.laba)}</div></div>
           <strong>${fmtRp(r.total)}</strong>
         </div>`).join('') : '<div class="empty-msg">Belum ada penjualan di tanggal ini</div>';
 
       const txHtml = salesHari.length ? salesHari.slice().reverse().map(t => `
         <div class="jual-row static">
-          <div><strong>${esc(t.nama)}</strong><div class="jual-sub">${esc(t.jam)} · ${t.qty} ${esc(t.satuanLabel)} · ${fmtRp(t.hargaSatuan)} · Laba ${fmtRp(t.labaKotor)}${t.catatan ? ' · ' + esc(t.catatan) : ''}</div></div>
-          <div style="display:flex;gap:8px;align-items:center;"><strong>${fmtRp(t.total)}</strong><button type="button" class="btn btn-outline btn-sm" data-del-tx="${esc(t.id)}">✕</button></div>
+          <div><strong>${esc(t.nama)}</strong><div class="jual-sub">${esc(t.jam)} Â· ${t.qty} ${esc(t.satuanLabel)} Â· ${fmtRp(t.hargaSatuan)} Â· Laba ${fmtRp(t.labaKotor)}${t.catatan ? ' Â· ' + esc(t.catatan) : ''}</div></div>
+          <div style="display:flex;gap:8px;align-items:center;"><strong>${fmtRp(t.total)}</strong><button type="button" class="btn btn-outline btn-sm" data-del-tx="${esc(t.id)}">âœ•</button></div>
         </div>`).join('') : '<div class="empty-msg">Belum ada transaksi</div>';
 
       container.innerHTML = `
         <div class="date-bar">
-          <button type="button" class="btn btn-outline btn-sm" id="dayPrev">← Hari Sebelumnya</button>
+          <button type="button" class="btn btn-outline btn-sm" id="dayPrev">â† Hari Sebelumnya</button>
           <strong>${esc(fmtDateLong(tgl))}</strong>
-          <button type="button" class="btn btn-outline btn-sm" id="dayNext">Hari Berikutnya →</button>
+          <button type="button" class="btn btn-outline btn-sm" id="dayNext">Hari Berikutnya â†’</button>
         </div>
         <div class="form-section">
-          <div class="jual-sub" style="margin-bottom:8px;">Mulai ${day.startedAt ? esc(fmtJam(day.startedAt)) : '-'}${day.startedBy ? ' · Petugas: ' + esc(day.startedBy) : ''}<button type="button" class="text-btn muted" id="backCal" style="float:right;">← Kalender</button></div>
+          <div class="jual-sub" style="margin-bottom:8px;">Mulai ${day.startedAt ? esc(fmtJam(day.startedAt)) : '-'}${day.startedBy ? ' Â· Petugas: ' + esc(day.startedBy) : ''}<button type="button" class="text-btn muted" id="backCal" style="float:right;">â† Kalender</button></div>
           <div class="kpi-grid">
             <div class="kpi-card"><div class="kpi-label">Qty Terjual</div><div class="kpi-value">${totQ}</div></div>
             <div class="kpi-card"><div class="kpi-label">Omzet</div><div class="kpi-value">${fmtRp(totT)}</div></div>
@@ -2221,7 +2221,7 @@
           const qty = num(qtyEl.value);
           const harga = num(hargaEl.value);
           const info = document.getElementById('pickInfo');
-          if (info) info.textContent = `Total ${fmtRp(qty * harga)}${isMulti ? ' · stok dasar -' + (jualUi.unit === 'grosir' ? qty * it.isi : qty) + ' ' + it.satuanEcer : ''}`;
+          if (info) info.textContent = `Total ${fmtRp(qty * harga)}${isMulti ? ' Â· stok dasar -' + (jualUi.unit === 'grosir' ? qty * it.isi : qty) + ' ' + it.satuanEcer : ''}`;
         };
         qtyEl.addEventListener('input', upd);
         hargaEl.addEventListener('input', upd);
