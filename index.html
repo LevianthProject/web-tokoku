@@ -823,9 +823,10 @@
       if (status === 'error') { el.classList.remove('busy'); el.classList.add('error'); }
     }
 
-    function sbOk(res) {
-      if (res.error) throw new Error(res.error.message);
-      return res.data;
+    async function sbOk(res) {
+      const r = await res;
+      if (r.error) throw new Error(r.error.message);
+      return r.data;
     }
     async function sbUpsert(table, rows) {
       if (!sb || !rows || !rows.length) return;
